@@ -584,6 +584,16 @@ stdenv.mkDerivation {
       done
       popd
 
+      if [[ ! -x "$out/lib/dotnet-sdk-${releaseManifest.sdkVersion}-${hostRid}/dotnet" ]] ||
+         ! compgen -G "$out/lib/Private.SourceBuilt.Artifacts.*.${hostRid}/*.nupkg" > /dev/null; then
+        echo "Missing .NET SDK ${releaseManifest.sdkVersion} or source-built artifacts for ${hostRid}" >&2
+        ls -la "$out/lib" >&2
+        if [[ -f artifacts/log/Release/sdk/sdk.log ]]; then
+          tail -n 200 artifacts/log/Release/sdk/sdk.log >&2
+        fi
+        exit 1
+      fi
+
     ''
     # unzip tarballs so we don't break dependency detection
     + lib.optionalString (lib.versionAtLeast version "10") ''
